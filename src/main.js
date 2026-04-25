@@ -5,28 +5,83 @@ const hourElement = document.querySelector('#hour')
 const minuteElement = document.querySelector('#minute')
 const secondElement = document.querySelector('#second')
 
-const halleyComing = new Date('1 jan 2061')
+const halleyComing = new Date('2061-07-28T00:00:00Z')
 
 function countdown() {
+  if (
+    !yearElement ||
+    !monthElement ||
+    !dayElement ||
+    !hourElement ||
+    !minuteElement ||
+    !secondElement
+  ) {
+    return
+  }
+
   const { years, months, days, hours, minutes, seconds } = getTimeDifference()
 
-  yearElement.textContent = years.toString().padStart(2, '0')
-  monthElement.textContent = months.toString().padStart(2, '0')
-  dayElement.textContent = days.toString().padStart(2, '0')
-  hourElement.textContent = hours.toString().padStart(2, '0')
-  minuteElement.textContent = minutes.toString().padStart(2, '0')
-  secondElement.textContent = seconds.toString().padStart(2, '0')
+  yearElement.textContent = formatTime(years)
+  monthElement.textContent = formatTime(months)
+  dayElement.textContent = formatTime(days)
+  hourElement.textContent = formatTime(hours)
+  minuteElement.textContent = formatTime(minutes)
+  secondElement.textContent = formatTime(seconds)
+}
+
+function formatTime(value) {
+  return value.toString().padStart(2, '0')
 }
 
 function getTimeDifference() {
-  const currentDate = new Date()
-  const totalSeconds = (halleyComing - currentDate) / 1000
-  const years = Math.floor(totalSeconds / 31536000)
-  const months = Math.floor(totalSeconds / 2592000) % 12
-  const days = Math.floor(totalSeconds / 86400) % 30
-  const hours = Math.floor(totalSeconds / 3600) % 24
-  const minutes = Math.floor(totalSeconds / 60) % 60
-  const seconds = Math.floor(totalSeconds) % 60
+  const now = new Date()
+
+  if (now >= halleyComing) {
+    return {
+      years: 0,
+      months: 0,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    }
+  }
+
+  let years = halleyComing.getUTCFullYear() - now.getUTCFullYear()
+  let months = halleyComing.getUTCMonth() - now.getUTCMonth()
+  let days = halleyComing.getUTCDate() - now.getUTCDate()
+  let hours = halleyComing.getUTCHours() - now.getUTCHours()
+  let minutes = halleyComing.getUTCMinutes() - now.getUTCMinutes()
+  let seconds = halleyComing.getUTCSeconds() - now.getUTCSeconds()
+
+  if (seconds < 0) {
+    seconds += 60
+    minutes -= 1
+  }
+
+  if (minutes < 0) {
+    minutes += 60
+    hours -= 1
+  }
+
+  if (hours < 0) {
+    hours += 24
+    days -= 1
+  }
+
+  if (days < 0) {
+    const previousMonthDate = new Date(
+      Date.UTC(halleyComing.getUTCFullYear(), halleyComing.getUTCMonth(), 0)
+    )
+
+    days += previousMonthDate.getUTCDate()
+    months -= 1
+  }
+
+  if (months < 0) {
+    months += 12
+    years -= 1
+  }
 
   return { years, months, days, hours, minutes, seconds }
 }
